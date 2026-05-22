@@ -385,6 +385,18 @@ fn _native_kind(d: &Declaration, lang: &str) -> Option<String> {
                 None
             }
         }
+        "swift" => {
+            // Swift folds class / struct / enum / actor / extension into one
+            // grammar node — `native_kind` carries the source-true keyword.
+            // The adapter already sets it for `actor`, `extension`, `protocol`,
+            // and `macro`; this branch handles `indirect enum`, which the
+            // adapter leaves untagged.
+            if contains_kw_pair("indirect", "enum") {
+                Some("indirect enum".to_string())
+            } else {
+                None
+            }
+        }
         _ => None,
     }
 }
@@ -401,6 +413,11 @@ fn _modifiers(d: &Declaration, lang: &str) -> Vec<String> {
         ],
         "scala" => &["sealed", "final", "abstract", "implicit", "inline", "lazy", "override"],
         "csharp" => &["partial", "sealed", "static", "abstract", "virtual", "override", "async"],
+        "swift" => &[
+            "static", "class", "final", "override", "mutating", "nonmutating", "lazy", "weak",
+            "unowned", "convenience", "required", "optional", "dynamic", "indirect", "async",
+            "throws", "rethrows", "open",
+        ],
         _ => &[],
     };
     if want.is_empty() {
@@ -418,6 +435,10 @@ fn _modifiers(d: &Declaration, lang: &str) -> Vec<String> {
         "kotlin" => &["fun", "class", "interface", "object", "enum", "val", "var"],
         "scala" => &["def", "class", "trait", "object", "val", "var", "type"],
         "csharp" => &["class", "interface", "struct", "record", "enum", "void"],
+        "swift" => &[
+            "func", "init", "deinit", "subscript", "var", "let", "class", "struct", "enum",
+            "protocol", "actor", "extension", "typealias", "associatedtype", "case", "macro",
+        ],
         _ => &[],
     };
 
@@ -465,6 +486,8 @@ fn _deprecated(d: &Declaration, lang: &str) -> bool {
         "csharp" => attr_has("[Obsolete") || attr_has("[ Obsolete"),
         // Go convention: a `Deprecated:` paragraph in the doc comment.
         "go" => doc_has("Deprecated:"),
+        // Swift: `@available(*, deprecated, …)` is the canonical marker.
+        "swift" => attr_has("@available") && attr_has("deprecated"),
         _ => false,
     }
 }

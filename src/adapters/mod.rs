@@ -11,4 +11,5 @@ pub mod ruby;
 pub mod rust;
 pub mod scala;
 pub mod sql;
+pub mod swift;
 pub mod typescript;

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nix develop *)",
+      "Bash(NO_COLOR=1 ./target/release/ast-outline show *)"
+    ]
+  }
+}

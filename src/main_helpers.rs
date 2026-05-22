@@ -14,6 +14,7 @@ use crate::adapters::python::PythonAdapter;
 use crate::adapters::ruby::RubyAdapter;
 use crate::adapters::rust::RustAdapter;
 use crate::adapters::scala::ScalaAdapter;
+use crate::adapters::swift::SwiftAdapter;
 use crate::adapters::typescript::TypeScriptAdapter;
 use crate::core::ParseResult;
 
@@ -86,6 +87,11 @@ pub fn parse_file_for_hook(path: &Path) -> Option<ParseResult> {
             lang.ast_grep(source.clone()).root(),
         ),
         SupportLang::Php => PhpAdapter.parse(
+            path,
+            source.as_bytes(),
+            lang.ast_grep(source.clone()).root(),
+        ),
+        SupportLang::Swift => SwiftAdapter.parse(
             path,
             source.as_bytes(),
             lang.ast_grep(source.clone()).root(),
